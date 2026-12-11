@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LiveSale • Registro Rápido TikTok Live</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    /* Ocultar barra de scroll horizontal en pills rápidos */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Animación suave para toast y tarjetas */
+    @keyframes popIn {
+      0% { transform: scale(0.95) translateY(8px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-neutral-50 text-neutral-900 min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
+
+  <!-- Contenedor principal estilo App Móvil centrada en pantallas grandes -->
+  <div class="w-full max-w-md mx-auto bg-neutral-50 min-h-screen flex flex-col relative shadow-sm border-x border-neutral-200/70">
+
+    <!-- HEADER SUPERIOR FIJO -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-neutral-200/80 px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-rose-600 to-pink-500 flex items-center justify-center text-white shadow-sm shrink-0">
+            <!-- Icono cámara/live SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 7l-7 5 7 5V7z"></path>
+              <rect x="1" y="5" width="15" height="14" rx="3" ry="3"></rect>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Sesión Activa</span>
+            </div>
+            <button onclick="openLiveModal()" class="flex items-center gap-1 text-left group max-w-full">
+              <h1 id="currentLiveTitle" class="text-sm font-extrabold text-neutral-900 truncate">Live Viernes Noche</h1>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-neutral-400 group-hover:text-neutral-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button onclick="openLiveModal()" class="px-3 py-2 rounded-xl bg-neutral-900 text-white text-xs font-semibold active:scale-95 transition flex items-center gap-1.5 shadow-sm shrink-0">
+          <span>+ Nuevo Live</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL CON PADDING PARA LA BARRA INFERIOR -->
+    <main class="flex-1 px-4 pt-3 pb-28 space-y-4">
+
+      <!-- ========================================================= -->
+      <!-- VISTA 1: MODO EN VIVO (REGISTRO EXPRESS)                  -->
+      <!-- ========================================================= -->
+      <section id="tab-live" class="space-y-4">
+
+        <!-- Tarjeta Resumen en Tiempo Real del Live -->
+        <div class="bg-neutral-900 text-white rounded-3xl p-4 shadow-md relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-rose-500/20 blur-xl pointer-events-none"></div>
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <p class="text-xs text-neutral-400 font-medium">Total vendido en este Live</p>
+              <p id="liveTotalAmount" class="text-3xl font-extrabold tracking-tight mt-0.5">$0</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded-2xl text-right">
+              <p class="text-[11px] text-neutral-300">Pedidos</p>
+              <p id="liveOrderCount" class="text-base font-bold leading-tight">0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2.5 border-t border-white/10">
+            <div class="bg-emerald-500/15 border border-emerald-500/25 rounded-2xl px-3 py-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="text-[11px] text-emerald-200 font-medium">Cobrado</span>
+              </div>
+              <p id="livePaidAmount" class="text-base font-bold text-emerald-300 mt-0.5">$0</p>
+            </div>
+            <div class="bg-amber-500/15 border border-amber-500/25 rounded-2xl px-3 py-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span class="text-[11px] text-amber-200 font-medium">Apartado (Pend.)</span>
+              </div>
+              <p id="livePendingAmount" class="text-base font-bold text-amber-300 mt-0.5">$0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario Ultra Rápido -->
+        <form id="quickOrderForm" onsubmit="handleSaveOrder(event)" class="bg-white rounded-3xl p-4 shadow-sm border border-neutral-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-neutral-900">Registrar venta rápida</h2>
+            <button type="button" onclick="resetQuickForm()" class="text-xs font-medium text-neutral-400 hover:text-neutral-700 py-1 px-2">Limpiar</button>
+          </div>
+
+          <!-- 1. Usuario TikTok -->
+          <div>
+            <label for="inputCustomer" class="block text-xs font-bold text-neutral-600 mb-1.5">Usuario de TikTok (@cliente)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 font-bold text-base">@</span>
+              <input
+                type="text"
+                id="inputCustomer"
+                list="customerSuggestions"
+                placeholder="ej. mariana.gomez"
+                autocomplete="off"
+                required
+                class="w-full pl-8 pr-4 py-3.5 rounded-2xl bg-neutral-100 border border-transparent focus:border-rose-500 focus:bg-white focus:outline-none text-base font-semibold text-neutral-900 transition"
+              />
+              <datalist id="customerSuggestions"></datalist>
+            </div>
+            <!-- Clientes frecuentes en 1 toque -->
+            <div id="frequentCustomersBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-2 pb-0.5"></div>
+          </div>
+
+          <!-- 2. Producto o Descripción -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="inputProduct" class="text-xs font-bold text-neutral-600">Producto / Talla / Color</label>
+              <button type="button" onclick="switchTab('catalog')" class="text-[11px] font-semibold text-rose-600 hover:underline">+ Editar rápidos</button>
+            </div>
+            <input
+              type="text"
+              id="inputProduct"
+              placeholder="Ej. Blusa negra M, Combo lip gloss..."
+              required
+              class="w-full px-4 py-3.5 rounded-2xl bg-neutral-100 border border-transparent focus:border-rose-500 focus:bg-white focus:outline-none text-base font-medium text-neutral-900 transition"
+            />
+            <!-- Botones de Productos Rápidos / Favoritos -->
+            <div id="quickProductsBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar mt-2.5 pb-1"></div>
+          </div>
+
+          <!-- 3. Precio / Monto -->
+          <div>
+            <label for="inputPrice" class="block text-xs font-bold text-neutral-600 mb-1.5">Precio / Total</label>
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 font-bold text-lg">$</span>
+                <input
+                  type="number"
+                  id="inputPrice"
+                  inputmode="decimal"
+                  step="any"
+                  min="0"
+                  placeholder="0"
+                  required
+                  class="w-full pl-8 pr-3 py-3.5 rounded-2xl bg-neutral-100 border border-transparent focus:border-rose-500 focus:bg-white focus:outline-none text-xl font-extrabold text-neutral-900 transition"
+                />
+              </div>
+              <button type="button" onclick="adjustPrice(-10)" class="w-12 h-13 py-3.5 rounded-2xl bg-neutral-100 active:bg-neutral-200 font-bold text-neutral-700 text-base select-none">-10</button>
+              <button type="button" onclick="adjustPrice(10)" class="w-12 h-13 py-3.5 rounded-2xl bg-neutral-100 active:bg-neutral-200 font-bold text-neutral-700 text-base select-none">+10</button>
+            </div>
+            <!-- Botones de precios comunes -->
+            <div class="grid grid-cols-5 gap-1.5 mt-2">
+              <button type="button" onclick="setPrice(50)" class="py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:scale-95 text-xs font-bold text-neutral-700 transition">$50</button>
+              <button type="button" onclick="setPrice(100)" class="py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:scale-95 text-xs font-bold text-neutral-700 transition">$100</button>
+              <button type="button" onclick="setPrice(150)" class="py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:scale-95 text-xs font-bold text-neutral-700 transition">$150</button>
+              <button type="button" onclick="setPrice(200)" class="py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:scale-95 text-xs font-bold text-neutral-700 transition">$200</button>
+              <button type="button" onclick="setPrice(250)" class="py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:scale-95 text-xs font-bold text-neutral-700 transition">$250</button>
+            </div>
+          </div>
+
+          <!-- 4. Estado Inicial en 1 toque -->
+          <div>
+            <label class="block text-xs font-bold text-neutral-600 mb-1.5">Estado del pedido</label>
+            <div class="grid grid-cols-3 gap-2" id="statusSelectorGroup">
+              <button type="button" data-status="apartado" onclick="selectFormStatus('apartado')" class="status-opt py-3 px-2 rounded-2xl border-2 text-xs font-bold flex flex-col items-center justify-center gap-1 transition">
+                <span>⏳ Apartado</span>
+              </button>
+              <button type="button" data-status="pagado" onclick="selectFormStatus('pagado')" class="status-opt py-3 px-2 rounded-2xl border-2 text-xs font-bold flex flex-col items-center justify-center gap-1 transition">
+                <span>✅ Pagado</span>
+              </button>
+              <button type="button" data-status="enviado" onclick="selectFormStatus('enviado')" class="status-opt py-3 px-2 rounded-2xl border-2 text-xs font-bold flex flex-col items-center justify-center gap-1 transition">
+                <span>📦 Enviado</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Botón Principal Guardar -->
+          <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-rose-500/25 transition flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Guardar Venta</span>
+          </button>
+        </form>
+
+        <!-- Últimos pedidos de este Live (Vista previa rápida) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-extrabold text-neutral-800">Últimos en este Live</h3>
+            <button onclick="switchTab('orders')" class="text-xs font-bold text-rose-600">Ver todos →</button>
+          </div>
+          <div id="liveRecentOrdersList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VISTA 2: LISTA DE PEDIDOS Y COBRANZA                      -->
+      <!-- ========================================================= -->
+      <section id="tab-orders" class="hidden space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-neutral-900">Pedidos y Cobranza</h2>
+          <span id="ordersFilteredBadge" class="text-xs font-bold bg-neutral-200/80 text-neutral-700 px-2.5 py-1 rounded-full">0 pedidos</span>
+        </div>
+
+        <!-- Buscador rápido -->
+        <div class="relative">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="orderSearchInput"
+            oninput="renderOrdersTab()"
+            placeholder="Buscar @usuario o producto..."
+            class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border border-neutral-200 focus:border-rose-500 focus:outline-none text-sm font-medium"
+          />
+        </div>
+
+        <!-- Filtros rápidos en pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setOrderFilter('current')" data-filter="current" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">
+            🔴 Live Actual
+          </button>
+          <button onclick="setOrderFilter('apartado')" data-filter="apartado" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">
+            ⏳ Por Cobrar (Apartados)
+          </button>
+          <button onclick="setOrderFilter('all')" data-filter="all" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">
+            📋 Todos
+          </button>
+        </div>
+
+        <!-- Lista completa de tarjetas de pedido -->
+        <div id="allOrdersList" class="space-y-3"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VISTA 3: CATÁLOGO RÁPIDO, HISTORIAL Y RESPALDO            -->
+      <!-- ========================================================= -->
+      <section id="tab-catalog" class="hidden space-y-5">
+
+        <!-- Sección: Productos Rápidos / Favoritos -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-neutral-200/80 space-y-3.5">
+          <div>
+            <h2 class="text-base font-extrabold text-neutral-900">Botones Rápidos de Productos</h2>
+            <p class="text-xs text-neutral-500 mt-0.5">Guarda tus artículos estrella para tocarlos en 1 segundo durante el Live.</p>
+          </div>
+
+          <form onsubmit="handleAddQuickProduct(event)" class="grid grid-cols-12 gap-2">
+            <input
+              type="text"
+              id="newProdName"
+              placeholder="Ej. Blusa Top"
+              required
+              class="col-span-6 px-3 py-2.5 rounded-xl bg-neutral-100 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-rose-500 focus:outline-none"
+            />
+            <input
+              type="number"
+              id="newProdPrice"
+              placeholder="$ Precio"
+              step="any"
+              min="0"
+              required
+              class="col-span-3 px-3 py-2.5 rounded-xl bg-neutral-100 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-rose-500 focus:outline-none"
+            />
+            <button type="submit" class="col-span-3 py-2.5 rounded-xl bg-neutral-900 text-white text-xs font-bold active:scale-95 transition">
+              + Agregar
+            </button>
+          </form>
+
+          <div id="catalogList" class="divide-y divide-neutral-100"></div>
+        </div>
+
+        <!-- Sección: Historial de Lives -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-neutral-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-neutral-900">Historial de Lives</h2>
+              <p class="text-xs text-neutral-500">Toca un Live para cambiar o revisar sus ventas.</p>
+            </div>
+            <button onclick="openLiveModal()" class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl">+ Nuevo</button>
+          </div>
+          <div id="liveSessionsHistory" class="space-y-2"></div>
+        </div>
+
+        <!-- Sección: Exportar y Datos -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-neutral-200/80 space-y-3">
+          <h2 class="text-base font-extrabold text-neutral-900">Exportar y Respaldo</h2>
+          <p class="text-xs text-neutral-500">Descarga tus ventas en formato compatible con Excel o guarda una copia de seguridad.</p>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="exportToCSV()" class="py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+              <span>📊 Exportar Excel (CSV)</span>
+            </button>
+            <button onclick="exportBackupJSON()" class="py-3 px-3 rounded-2xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+              <span>💾 Copia Seguridad</span>
+            </button>
+          </div>
+
+          <div class="pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+            <label class="text-xs font-semibold text-neutral-600 underline cursor-pointer py-1">
+              Restaurar respaldo JSON
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+            <button onclick="confirmClearDemoData()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 py-1 px-2 rounded-lg bg-rose-50">
+              Borrar datos de prueba
+            </button>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- NAVEGACIÓN INFERIOR ESTILO APP MÓVIL                      -->
+    <!-- ========================================================= -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-neutral-200 px-3 py-2 z-30">
+      <div class="grid grid-cols-3 gap-1">
+        <button onclick="switchTab('live')" id="nav-live" class="nav-btn py-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+          <span class="text-[11px] font-bold">En Vivo</span>
+        </button>
+
+        <button onclick="switchTab('orders')" id="nav-orders" class="nav-btn py-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative transition">
+          <span id="navPendingBadge" class="hidden absolute top-1.5 right-6 bg-amber-500 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="text-[11px] font-bold">Pedidos</span>
+        </button>
+
+        <button onclick="switchTab('catalog')" id="nav-catalog" class="nav-btn py-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+          <span class="text-[11px] font-bold">Productos / Más</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: INICIAR O CAMBIAR SESIÓN DE LIVE                   -->
+    <!-- ========================================================= -->
+    <div id="liveModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 animate-pop shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-neutral-900">Sesiones de TikTok Live</h3>
+          <button onclick="closeLiveModal()" class="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-600 font-bold">✕</button>
+        </div>
+
+        <form onsubmit="handleCreateNewLive(event)" class="space-y-2.5">
+          <label class="block text-xs font-bold text-neutral-600">Iniciar un nuevo Live ahora</label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="newLiveNameInput"
+              placeholder="Ej. Live Sábado Remate"
+              required
+              class="flex-1 px-3.5 py-3 rounded-2xl bg-neutral-100 text-sm font-semibold focus:bg-white focus:ring-2 focus:ring-rose-500 focus:outline-none"
+            />
+            <button type="submit" class="px-4 py-3 rounded-2xl bg-rose-600 text-white text-xs font-extrabold active:scale-95 transition shrink-0">
+              Iniciar
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-neutral-500">Cambiar a un Live anterior:</p>
+          <div id="modalLivesList" class="max-h-56 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO (SIN ALERT/CONFIRM)   -->
+    <!-- ========================================================= -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-4 animate-pop shadow-xl text-center">
+        <h3 id="confirmModalTitle" class="text-base font-extrabold text-neutral-900">¿Confirmar acción?</h3>
+        <p id="confirmModalDesc" class="text-xs text-neutral-600 leading-relaxed"></p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-neutral-100 text-neutral-700 text-xs font-bold">Cancelar</button>
+          <button id="confirmModalBtn" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Sí, continuar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICACIÓN FLOTANTE -->
+    <div id="toast" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-200">
+      <div class="bg-neutral-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+        <span id="toastIcon">✅</span>
+        <span id="toastMsg">Guardado</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * ESTADO Y PERSISTENCIA EN LOCALSTORAGE
+     * Estructura limpia para que funcione 100% offline en el navegador del celular.
+     */
+    const STORAGE_KEY = 'livesale_tiktok_app_v1';
+
+    let appState = {
+      activeLiveId: null,
+      lives: [],
+      orders: [],
+      quickProducts: [],
+      activeTab: 'live',
+      orderFilter: 'current',
+      formStatus: 'apartado'
+    };
+
+    // Datos iniciales de demostración para que sea intuitivo desde el primer segundo
+    function getDefaultDemoData() {
+      const demoLiveId = 'live_demo_1';
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' });
+      const capitalizedDate = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+
+      return {
+        activeLiveId: demoLiveId,
+        lives: [
+          {
+            id: demoLiveId,
+            name: `Live ${capitalizedDate}`,
+            createdAt: now.toISOString()
+          }
+        ],
+        orders: [
+          {
+            id: 'ord_demo_1',
+            liveId: demoLiveId,
+            customer: 'valeria.style',
+            product: 'Blusa Satinada Negra M',
+            price: 180,
+            status: 'pagado',
+            createdAt: new Date(now.getTime() - 1000 * 60 * 18).toISOString(),
+            isDemo: true
+          },
+          {
+            id: 'ord_demo_2',
+            liveId: demoLiveId,
+            customer: 'camila_glow',
+            product: 'Combo Lip Oil + Rubor',
+            price: 150,
+            status: 'apartado',
+            createdAt: new Date(now.getTime() - 1000 * 60 * 9).toISOString(),
+            isDemo: true
+          },
+          {
+            id: 'ord_demo_3',
+            liveId: demoLiveId,
+            customer: 'sofi.martinez99',
+            product: 'Bolso Mini Crossbody Beige',
+            price: 250,
+            status: 'apartado',
+            createdAt: new Date(now.getTime() - 1000 * 60 * 3).toISOString(),
+            isDemo: true
+          },
+          {
+            id: 'ord_demo_4',
+            liveId: demoLiveId,
+            customer: 'valeria.style',
+            product: 'Set Aretes Dorados',
+            price: 80,
+            status: 'enviado',
+            createdAt: new Date(now.getTime() - 1000 * 60 * 1).toISOString(),
+            isDemo: true
+          }
+        ],
+        quickProducts: [
+          { id: 'qp_1', name: 'Blusa Básica', price: 150 },
+          { id: 'qp_2', name: 'Combo Skincare', price: 200 },
+          { id: 'qp_3', name: 'Bolso Mini', price: 250 },
+          { id: 'qp_4', name: 'Set Accesorios', price: 80 }
+        ],
+        activeTab: 'live',
+        orderFilter: 'current',
+        formStatus: 'apartado'
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+          if (!appState.lives || appState.lives.length === 0) {
+            appState = getDefaultDemoData();
+            saveState();
+          }
+        } else {
+          appState = getDefaultDemoData();
+          saveState();
+        }
+      } catch (e) {
+        console.error('Error leyendo localStorage:', e);
+        appState = getDefaultDemoData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Error al guardar en memoria', '⚠️');
+      }
+    }
+
+    /**
+     * FORMATEO DE MONEDA Y UTILIDADES
+     */
+    function formatMoney(amount) {
+      const num = Number(amount) || 0;
+      return '$' + num.toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function cleanUsername(raw) {
+      return raw.trim().replace(/^@+/, '').replace(/\s+/g, '');
+    }
+
+    let toastTimer = null;
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    /**
+     * NAVEGACIÓN ENTRE PESTAÑAS
+     */
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      ['live', 'orders', 'catalog'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          navBtn.classList.add('text-rose-600', 'bg-rose-50');
+          navBtn.classList.remove('text-neutral-500');
+        } else {
+          navBtn.classList.remove('text-rose-600', 'bg-rose-50');
+          navBtn.classList.add('text-neutral-500');
+        }
+      });
+
+      if (tabName === 'orders') renderOrdersTab();
+      if (tabName === 'catalog') renderCatalogTab();
+      if (tabName === 'live') renderLiveTab();
+    }
+
+    /**
+     * LÓGICA DEL FORMULARIO EXPRESS EN VIVO
+     */
+    function selectFormStatus(status) {
+      appState.formStatus = status;
+      document.querySelectorAll('.status-opt').forEach(btn => {
+        const st = btn.getAttribute('data-status');
+        btn.className = 'status-opt py-3 px-2 rounded-2xl border-2 text-xs font-bold flex flex-col items-center justify-center gap-1 transition ';
+        if (st === status) {
+          if (st === 'apartado') btn.className += 'border-amber-500 bg-amber-50 text-amber-800';
+          if (st === 'pagado') btn.className += 'border-emerald-500 bg-emerald-50 text-emerald-800';
+          if (st === 'enviado') btn.className += 'border-sky-500 bg-sky-50 text-sky-800';
+        } else {
+          btn.className += 'border-neutral-200 bg-white text-neutral-500';
+        }
+      });
+    }
+
+    function setPrice(val) {
+      const input = document.getElementById('inputPrice');
+      input.value = val;
+    }
+
+    function adjustPrice(delta) {
+      const input = document.getElementById('inputPrice');
+      const current = parseFloat(input.value) || 0;
+      const next = Math.max(0, current + delta);
+      input.value = next;
+    }
+
+    function fillQuickProduct(name, price) {
+      document.getElementById('inputProduct').value = name;
+      document.getElementById('inputPrice').value = price;
+      showToast(`Seleccionado: ${name}`, '⚡');
+    }
+
+    function fillCustomer(username) {
+      document.getElementById('inputCustomer').value = username;
+      document.getElementById('inputProduct').focus();
+    }
+
+    function resetQuickForm() {
+      document.getElementById('inputCustomer').value = '';
+      document.getElementById('inputProduct').value = '';
+      document.getElementById('inputPrice').value = '';
+      selectFormStatus('apartado');
+    }
+
+    function handleSaveOrder(e) {
+      e.preventDefault();
+      const rawCustomer = document.getElementById('inputCustomer').value;
+      const product = document.getElementById('inputProduct').value.trim();
+      const price = parseFloat(document.getElementById('inputPrice').value);
+
+      const customer = cleanUsername(rawCustomer);
+      if (!customer || !product || isNaN(price) || price < 0) {
+        showToast('Completa usuario, producto y precio', '⚠️');
+        return;
+      }
+
+      const newOrder = {
+        id: 'ord_' + Date.now(),
+        liveId: appState.activeLiveId,
+        customer,
+        product,
+        price,
+        status: appState.formStatus || 'apartado',
+        createdAt: new Date().toISOString(),
+        isDemo: false
+      };
+
+      appState.orders.unshift(newOrder);
+      saveState();
+      resetQuickForm();
+      renderAll();
+      showToast(`¡Venta de @${customer} guardada!`, '🎉');
+    }
+
+    /**
+     * ACCIONES EN TARJETAS DE PEDIDO (CAMBIO DE ESTADO, COPIAR, ELIMINAR)
+     */
+    function cycleOrderStatus(orderId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+      const flow = ['apartado', 'pagado', 'enviado'];
+      const nextIdx = (flow.indexOf(order.status) + 1) % flow.length;
+      order.status = flow[nextIdx];
+      saveState();
+      renderAll();
+
+      const labels = {
+        apartado: 'Marcado como Apartado ⏳',
+        pagado: 'Marcado como Pagado ✅',
+        enviado: 'Marcado como Enviado 📦'
+      };
+      showToast(labels[order.status], '🔄');
+    }
+
+    function copyOrderSummary(orderId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      // Buscar si el mismo cliente tiene otros pedidos en el mismo Live para ofrecer resumen completo o individual
+      const clientLiveOrders = appState.orders.filter(
+        o => o.liveId === order.liveId && o.customer.toLowerCase() === order.customer.toLowerCase()
+      );
+
+      let message = '';
+      if (clientLiveOrders.length > 1) {
+        const totalClient = clientLiveOrders.reduce((acc, item) => acc + Number(item.price), 0);
+        const lines = clientLiveOrders.map(item => `• ${item.product}: ${formatMoney(item.price)}`).join('\n');
+        message = `¡Hola @${order.customer}! ✨ Gracias por tu compra en nuestro TikTok Live 💖\n\nAquí tienes el resumen de tus apartados:\n${lines}\n\n💰 Total: ${formatMoney(totalClient)}\n\nAvísame por aquí para coordinar tu pago y envío 🙌`;
+      } else {
+        message = `¡Hola @${order.customer}! ✨ Gracias por tu compra en nuestro TikTok Live 💖\n\n🛍️ Producto: ${order.product}\n💰 Total: ${formatMoney(order.price)}\n\nAvísame por aquí para coordinar tu pago y envío 🙌`;
+      }
+
+      // Copiado compatible con iFrame y navegadores móviles
+      const textArea = document.createElement('textarea');
+      textArea.value = message;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Mensaje copiado para @${order.customer}`, '📋');
+      } catch (err) {
+        showToast('No se pudo copiar el texto', '⚠️');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function requestDeleteOrder(orderId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+      openConfirmModal(
+        '¿Eliminar este pedido?',
+        `Se borrará "${order.product}" de @${order.customer} (${formatMoney(order.price)}).`,
+        () => {
+          appState.orders = appState.orders.filter(o => o.id !== orderId);
+          saveState();
+          renderAll();
+          showToast('Pedido eliminado', '🗑️');
+        }
+      );
+    }
+
+    function getStatusBadgeHTML(status) {
+      if (status === 'pagado') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">✅ Pagado</span>`;
+      }
+      if (status === 'enviado') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800">📦 Enviado</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">⏳ Apartado</span>`;
+    }
+
+    function renderOrderCard(order) {
+      const timeStr = new Date(order.createdAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      return `
+        <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-neutral-200/80 space-y-2.5 animate-pop">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-extrabold text-rose-600 truncate">@${escapeHTML(order.customer)}</span>
+                <span class="text-[11px] text-neutral-400">• ${timeStr}</span>
+              </div>
+              <p class="text-sm font-semibold text-neutral-800 mt-0.5 break-words">${escapeHTML(order.product)}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-base font-extrabold text-neutral-900">${formatMoney(order.price)}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-neutral-100">
+            <button type="button" onclick="cycleOrderStatus('${order.id}')" title="Toca para cambiar estado" class="active:scale-95 transition">
+              ${getStatusBadgeHTML(order.status)}
+            </button>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="copyOrderSummary('${order.id}')" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-white text-xs font-bold flex items-center gap-1 transition">
+                <span>📋 Copiar mensaje</span>
+              </button>
+              <button type="button" onclick="requestDeleteOrder('${order.id}')" aria-label="Eliminar" class="p-1.5 rounded-xl text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * RENDERIZADO DE VISTAS
+     */
+    function renderLiveTab() {
+      const currentOrders = appState.orders.filter(o => o.liveId === appState.activeLiveId);
+      const total = currentOrders.reduce((s, o) => s + Number(o.price), 0);
+      const paid = currentOrders
+        .filter(o => o.status === 'pagado' || o.status === 'enviado')
+        .reduce((s, o) => s + Number(o.price), 0);
+      const pending = currentOrders
+        .filter(o => o.status === 'apartado')
+        .reduce((s, o) => s + Number(o.price), 0);
+
+      document.getElementById('liveTotalAmount').textContent = formatMoney(total);
+      document.getElementById('liveOrderCount').textContent = currentOrders.length;
+      document.getElementById('livePaidAmount').textContent = formatMoney(paid);
+      document.getElementById('livePendingAmount').textContent = formatMoney(pending);
+
+      // Sugerencias de clientes frecuentes (datalist + pills)
+      const uniqueCustomers = [...new Set(appState.orders.map(o => o.customer))].slice(0, 12);
+      const datalist = document.getElementById('customerSuggestions');
+      datalist.innerHTML = uniqueCustomers.map(c => `<option value="${escapeHTML(c)}">`).join('');
+
+      const freqBar = document.getElementById('frequentCustomersBar');
+      if (uniqueCustomers.length > 0) {
+        freqBar.innerHTML = `<span class="text-[11px] text-neutral-400 font-semibold shrink-0">Recientes:</span>` +
+          uniqueCustomers.slice(0, 6).map(c => `
+            <button type="button" onclick="fillCustomer('${escapeHTML(c)}')" class="px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-rose-50 hover:text-rose-600 text-xs font-semibold text-neutral-700 shrink-0 transition">
+              @${escapeHTML(c)}
+            </button>
+          `).join('');
+      } else {
+        freqBar.innerHTML = '';
+      }
+
+      // Barra de productos rápidos
+      const qpBar = document.getElementById('quickProductsBar');
+      if (appState.quickProducts.length > 0) {
+        qpBar.innerHTML = appState.quickProducts.map(qp => `
+          <button type="button" onclick="fillQuickProduct('${escapeHTML(qp.name)}', ${qp.price})" class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200/70 hover:bg-rose-100 active:scale-95 text-xs font-bold text-rose-800 shrink-0 transition flex items-center gap-1.5">
+            <span>⚡ ${escapeHTML(qp.name)}</span>
+            <span class="bg-white px-1.5 py-0.5 rounded-md text-[11px] text-rose-600">${formatMoney(qp.price)}</span>
+          </button>
+        `).join('');
+      } else {
+        qpBar.innerHTML = `<span class="text-xs text-neutral-400">Sin productos rápidos guardados.</span>`;
+      }
+
+      // Últimos 4 pedidos del Live actual
+      const recentList = document.getElementById('liveRecentOrdersList');
+      if (currentOrders.length === 0) {
+        recentList.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-dashed border-neutral-300">
+            <p class="text-sm font-bold text-neutral-700">Aún no hay ventas en este Live</p>
+            <p class="text-xs text-neutral-500 mt-1">Escribe el @usuario arriba para registrar la primera venta en segundos.</p>
+          </div>
+        `;
+      } else {
+        recentList.innerHTML = currentOrders.slice(0, 4).map(renderOrderCard).join('');
+      }
+    }
+
+    function setOrderFilter(filter) {
+      appState.orderFilter = filter;
+      renderOrdersTab();
+    }
+
+    function renderOrdersTab() {
+      const search = (document.getElementById('orderSearchInput').value || '').toLowerCase().trim();
+
+      // Actualizar estilo de botones de filtro
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const f = btn.getAttribute('data-filter');
+        if (f === appState.orderFilter) {
+          btn.className = 'filter-pill px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-neutral-900 text-white shadow-xs transition';
+        } else {
+          btn.className = 'filter-pill px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-white text-neutral-600 border border-neutral-200 transition';
+        }
+      });
+
+      let filtered = [...appState.orders];
+      if (appState.orderFilter === 'current') {
+        filtered = filtered.filter(o => o.liveId === appState.activeLiveId);
+      } else if (appState.orderFilter === 'apartado') {
+        filtered = filtered.filter(o => o.status === 'apartado');
+      }
+
+      if (search) {
+        filtered = filtered.filter(o =>
+          o.customer.toLowerCase().includes(search) ||
+          o.product.toLowerCase().includes(search)
+        );
+      }
+
+      document.getElementById('ordersFilteredBadge').textContent = `${filtered.length} pedido${filtered.length === 1 ? '' : 's'}`;
+
+      const container = document.getElementById('allOrdersList');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-neutral-200/80">
+            <p class="text-base font-extrabold text-neutral-800">No hay pedidos aquí</p>
+            <p class="text-xs text-neutral-500 mt-1">Prueba cambiando el filtro o registra una nueva venta en la pestaña "En Vivo".</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = filtered.map(renderOrderCard).join('');
+      }
+    }
+
+    function renderCatalogTab() {
+      // Lista de productos rápidos
+      const catList = document.getElementById('catalogList');
+      if (appState.quickProducts.length === 0) {
+        catList.innerHTML = `<p class="text-xs text-neutral-400 py-3 text-center">Agrega tus productos frecuentes arriba.</p>`;
+      } else {
+        catList.innerHTML = appState.quickProducts.map(qp => `
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-neutral-800">${escapeHTML(qp.name)}</p>
+              <p class="text-xs font-semibold text-rose-600">${formatMoney(qp.price)}</p>
+            </div>
+            <button onclick="deleteQuickProduct('${qp.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition">
+              Eliminar
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // Historial de Lives
+      const livesContainer = document.getElementById('liveSessionsHistory');
+      livesContainer.innerHTML = appState.lives.map(live => {
+        const liveOrders = appState.orders.filter(o => o.liveId === live.id);
+        const liveSum = liveOrders.reduce((s, o) => s + Number(o.price), 0);
+        const isCurrent = live.id === appState.activeLiveId;
+        return `
+          <div onclick="selectLiveSession('${live.id}')" class="p-3 rounded-2xl border ${isCurrent ? 'border-rose-500 bg-rose-50/50' : 'border-neutral-200 bg-neutral-50'} flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <p class="text-sm font-extrabold text-neutral-900">${escapeHTML(live.name)}</p>
+                ${isCurrent ? '<span class="text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full">Activo</span>' : ''}
+              </div>
+              <p class="text-xs text-neutral-500 mt-0.5">${liveOrders.length} pedidos</p>
+            </div>
+            <p class="text-base font-extrabold text-neutral-900">${formatMoney(liveSum)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      const activeLive = appState.lives.find(l => l.id === appState.activeLiveId) || appState.lives[0];
+      if (activeLive) {
+        document.getElementById('currentLiveTitle').textContent = activeLive.name;
+      }
+
+      // Badge de apartados pendientes en navegación inferior
+      const pendingCount = appState.orders.filter(o => o.status === 'apartado').length;
+      const badge = document.getElementById('navPendingBadge');
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      selectFormStatus(appState.formStatus);
+      renderLiveTab();
+      renderOrdersTab();
+      renderCatalogTab();
+    }
+
+    /**
+     * GESTIÓN DE PRODUCTOS RÁPIDOS
+     */
+    function handleAddQuickProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('newProdName').value.trim();
+      const price = parseFloat(document.getElementById('newProdPrice').value);
+      if (!name || isNaN(price) || price < 0) return;
+
+      appState.quickProducts.push({
+        id: 'qp_' + Date.now(),
+        name,
+        price
+      });
+      saveState();
+      document.getElementById('newProdName').value = '';
+      document.getElementById('newProdPrice').value = '';
+      renderAll();
+      showToast('Producto rápido agregado', '⚡');
+    }
+
+    function deleteQuickProduct(id) {
+      appState.quickProducts = appState.quickProducts.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+      showToast('Producto eliminado', '🗑️');
+    }
+
+    /**
+     * GESTIÓN DE SESIONES DE LIVE (MODAL)
+     */
+    function openLiveModal() {
+      const list = document.getElementById('modalLivesList');
+      list.innerHTML = appState.lives.map(live => {
+        const isCurrent = live.id === appState.activeLiveId;
+        const count = appState.orders.filter(o => o.liveId === live.id).length;
+        return `
+          <button type="button" onclick="selectLiveSession('${live.id}')" class="w-full text-left p-3 rounded-2xl border ${isCurrent ? 'border-rose-500 bg-rose-50' : 'border-neutral-200 hover:bg-neutral-50'} flex items-center justify-between transition">
+            <div>
+              <p class="text-sm font-extrabold text-neutral-900">${escapeHTML(live.name)}</p>
+              <p class="text-xs text-neutral-500">${count} pedidos registrados</p>
+            </div>
+            ${isCurrent ? '<span class="text-xs font-bold text-rose-600">Actual</span>' : '<span class="text-xs font-semibold text-neutral-400">Seleccionar</span>'}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('liveModal').classList.remove('hidden');
+    }
+
+    function closeLiveModal() {
+      document.getElementById('liveModal').classList.add('hidden');
+    }
+
+    function handleCreateNewLive(e) {
+      e.preventDefault();
+      const name = document.getElementById('newLiveNameInput').value.trim();
+      if (!name) return;
+
+      const newLive = {
+        id: 'live_' + Date.now(),
+        name,
+        createdAt: new Date().toISOString()
+      };
+      appState.lives.unshift(newLive);
+      appState.activeLiveId = newLive.id;
+      saveState();
+      document.getElementById('newLiveNameInput').value = '';
+      closeLiveModal();
+      renderAll();
+      switchTab('live');
+      showToast(`Iniciado: ${name}`, '🔴');
+    }
+
+    function selectLiveSession(liveId) {
+      appState.activeLiveId = liveId;
+      saveState();
+      closeLiveModal();
+      renderAll();
+      showToast('Sesión de Live cambiada', '✅');
+    }
+
+    /**
+     * EXPORTAR A CSV (EXCEL) Y RESPALDO JSON
+     */
+    function exportToCSV() {
+      if (appState.orders.length === 0) {
+        showToast('No hay pedidos para exportar', '⚠️');
+        return;
+      }
+
+      const liveMap = {};
+      appState.lives.forEach(l => { liveMap[l.id] = l.name; });
+
+      // BOM UTF-8 (\uFEFF) para que Excel abra acentos y símbolos correctamente
+      let csvContent = '\uFEFFFecha,Sesion Live,Usuario TikTok,Producto,Monto,Estado\n';
+
+      appState.orders.forEach(o => {
+        const fecha = new Date(o.createdAt).toLocaleString('es-ES').replace(/,/g, '');
+        const liveName = (liveMap[o.liveId] || 'Live').replace(/,/g, ' ');
+        const user = '@' + o.customer.replace(/,/g, '');
+        const prod = `"${o.product.replace(/"/g, '""')}"`;
+        const monto = o.price;
+        const estado = o.status.toUpperCase();
+        csvContent += `${fecha},${liveName},${user},${prod},${monto},${estado}\n`;
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Ventas_TikTok_Live_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Archivo CSV descargado para Excel', '📊');
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Respaldo_LiveSale_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Copia de seguridad guardada', '💾');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const imported = JSON.parse(evt.target.result);
+          if (imported && Array.isArray(imported.orders) && Array.isArray(imported.lives)) {
+            appState = { ...appState, ...imported };
+            saveState();
+            renderAll();
+            showToast('Respaldo restaurado con éxito', '🎉');
+          } else {
+            showToast('El archivo no es válido', '⚠️');
+          }
+        } catch (err) {
+          showToast('Error al leer el archivo', '⚠️');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    /**
+     * MODAL DE CONFIRMACIÓN Y LIMPIEZA DE DATOS DE PRUEBA
+     */
+    let pendingConfirmAction = null;
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalDesc').textContent = desc;
+      pendingConfirmAction = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmAction = null;
+    }
+
+    document.getElementById('confirmModalBtn').addEventListener('click', () => {
+      if (pendingConfirmAction) pendingConfirmAction();
+      closeConfirmModal();
+    });
+
+    function confirmClearDemoData() {
+      openConfirmModal(
+        '¿Limpiar registros de ejemplo?',
+        'Se eliminarán los pedidos de prueba iniciales y dejará tu lista limpia para empezar.',
+        () => {
+          appState.orders = appState.orders.filter(o => !o.isDemo);
+          saveState();
+          renderAll();
+          showToast('Datos de prueba eliminados', '✨');
+        }
+      );
+    }
+
+    // Inicializar aplicación al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      switchTab('live');
+      renderAll();
+    });
+  </script>
+</body>
+</html>
